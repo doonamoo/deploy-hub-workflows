@@ -1,0 +1,51 @@
+name: Deploy Mobile Apps (Android & iOS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: '배포할 플랫폼 선택'
+        required: true
+        default: 'both'
+        type: choice
+        options: [both, android, ios]
+      android_track:
+        description: 'Google Play 배포 트랙'
+        required: true
+        default: 'internal'
+        type: choice
+        options: [internal, alpha, beta, production]
+      ios_upload:
+        description: 'App Store Connect (TestFlight) 업로드 여부'
+        required: true
+        default: true
+        type: boolean
+      release_notes:
+        description: '릴리즈 노트 (선택)'
+        required: false
+        default: ''
+        type: string
+
+jobs:
+  deploy:
+    uses: doonamoo/deploy-hub-workflows/.github/workflows/reusable-deploy-mobile.yml@main
+    with:
+      app_name: 'APP_DISPLAY_NAME'
+      package_name: 'com.doonamoo.example'
+      flutter_version: '3.41.8'
+      platform: ${{ inputs.platform }}
+      android_track: ${{ inputs.android_track }}
+      ios_upload: ${{ inputs.ios_upload }}
+      release_notes: ${{ inputs.release_notes }}
+    secrets:
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      APP_STORE_CONNECT_API_KEY_P8_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8_BASE64 }}
+      APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      IOS_DIST_CERT_P12_BASE64: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+      IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}

@@ -1,0 +1,45 @@
+default_platform(:android)
+
+platform :android do
+  desc "Google Play 내부/프로덕션 업로드 및 스토어 메타데이터 반영 (Phase 2)"
+  lane :deploy do |options|
+    track = options[:track] || "internal"
+    aab_path = options[:aab] || "../build/app/outputs/bundle/release/app-release.aab"
+
+    upload_to_play_store(
+      track: track,
+      aab: aab_path,
+      json_key: ENV["PLAY_SERVICE_ACCOUNT_JSON_PATH"],
+      skip_upload_images: ENV["SKIP_STORE_IMAGES"] == "true",
+      skip_upload_screenshots: ENV["SKIP_STORE_SCREENSHOTS"] == "true",
+      skip_upload_metadata: ENV["SKIP_STORE_METADATA"] == "true"
+    )
+  end
+end
+
+platform :ios do
+  desc "App Store Connect (TestFlight) 업로드 및 메타데이터 반영 (Phase 2)"
+  lane :deploy do |options|
+    api_key = app_store_connect_api_key(
+      key_id: ENV["APP_STORE_CONNECT_KEY_ID"],
+      issuer_id: ENV["APP_STORE_CONNECT_ISSUER_ID"],
+      key_content: ENV["APP_STORE_CONNECT_API_KEY_P8_BASE64"],
+      is_key_content_base64: true
+    )
+
+    if options[:submit_metadata]
+      deliver(
+        api_key: api_key,
+        skip_binary_upload: true,
+        submit_for_review: false,
+        force: true
+      )
+    else
+      upload_to_testflight(
+        api_key: api_key,
+        ipa: options[:ipa],
+        skip_waiting_for_build_processing: true
+      )
+    end
+  end
+end
